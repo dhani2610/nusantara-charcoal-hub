@@ -1,0 +1,17 @@
+{
+  "name": "Nusantara Charcoal Hub",
+  "short_name": "CharcoalHub",
+  "description": "Marketplace, Supplier Database & Trade Management System Arang Batok Kelapa Maluku Utara",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

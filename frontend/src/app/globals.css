@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --brand-primary: #059669;
+  --brand-secondary: #047857;
+  --brand-accent: #10b981;
+  --brand-primary-rgb: 5, 150, 105;
+  --surface-bg: #ffffff;
+  --surface-muted: #f8fafc;
+}
+
+body {
+  background-color: var(--surface-bg);
+  color: #0f172a;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bg-brand {
+  background-color: var(--brand-primary);
+}
+.bg-brand-dark {
+  background-color: var(--brand-secondary);
+}
+.bg-brand-soft {
+  background-color: rgba(var(--brand-primary-rgb), 0.08);
+}
+.bg-brand-softer {
+  background-color: rgba(var(--brand-primary-rgb), 0.04);
+}
+.text-brand {
+  color: var(--brand-primary);
+}
+.text-brand-dark {
+  color: var(--brand-secondary);
+}
+.border-brand {
+  border-color: var(--brand-primary);
+}
+.border-brand-soft {
+  border-color: rgba(var(--brand-primary-rgb), 0.25);
+}
+.ring-brand {
+  --tw-ring-color: var(--brand-primary);
+}
+
+.btn-brand {
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  transition: all 0.18s ease;
+}
+.btn-brand:hover {
+  background-color: var(--brand-secondary);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -6px rgba(var(--brand-primary-rgb), 0.45);
+}
+
+.btn-brand-outline {
+  border: 1.5px solid var(--brand-primary);
+  color: var(--brand-primary);
+  background-color: #ffffff;
+  transition: all 0.18s ease;
+}
+.btn-brand-outline:hover {
+  background-color: rgba(var(--brand-primary-rgb), 0.08);
+}
+
+.hero-brand-gradient {
+  background: linear-gradient(
+    135deg,
+    var(--brand-secondary) 0%,
+    var(--brand-primary) 55%,
+    var(--brand-accent) 100%
+  );
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
