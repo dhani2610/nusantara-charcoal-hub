@@ -69,6 +69,8 @@ def public_regional_stock(
     ).all()
 
     grouped = {}
+    group_by_kecamatan = bool(kabupaten.strip() or kecamatan.strip())
+
     for p in products:
         prov = (p.province or "Maluku Utara").strip()
         kab = (p.kabupaten or "").strip()
@@ -82,23 +84,35 @@ def public_regional_stock(
         if kecamatan and kec.lower() != kecamatan.strip().lower():
             continue
 
-        key = (prov, kab, kec)
+        key = (prov, kab, kec) if group_by_kecamatan else (prov, kab)
         if key not in grouped:
             grouped[key] = {
                 "province": prov,
                 "kabupaten": kab,
-                "kecamatan": kec,
+                "kecamatan_list": [],
                 "total_stock_tons": 0.0,
                 "monthly_capacity_tons": 0.0,
                 "product_count": 0,
             }
+        if kec and kec not in grouped[key]["kecamatan_list"]:
+            grouped[key]["kecamatan_list"].append(kec)
         grouped[key]["total_stock_tons"] = round(grouped[key]["total_stock_tons"] + p.stock_tons, 1)
         grouped[key]["monthly_capacity_tons"] = round(
             grouped[key]["monthly_capacity_tons"] + p.monthly_production_capacity_tons, 1
         )
         grouped[key]["product_count"] += 1
 
-    rows = [v for v in grouped.values() if v["total_stock_tons"] > 0]
+    rows = []
+    for v in grouped.values():
+        if v["total_stock_tons"] > 0:
+            rows.append({
+                "province": v["province"],
+                "kabupaten": v["kabupaten"],
+                "kecamatan": ", ".join(v["kecamatan_list"]),
+                "total_stock_tons": v["total_stock_tons"],
+                "monthly_capacity_tons": v["monthly_capacity_tons"],
+                "product_count": v["product_count"],
+            })
     rows.sort(key=lambda x: -x["total_stock_tons"])
     return rows
 
