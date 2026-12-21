@@ -13,6 +13,7 @@ import {
   Settings,
   ShieldCheck,
   Truck,
+  UserCog,
   Users,
   Warehouse,
 } from "lucide-react";
@@ -30,6 +31,7 @@ const ADMIN_ROUTES = [
   { href: "/admin/lelang", label: "Sistem Lelang", icon: Gavel },
   { href: "/admin/pesanan", label: "Pesanan & Pengiriman", icon: Truck },
   { href: "/admin/pengguna", label: "Buyer, Admin & Audit", icon: ShieldCheck },
+  { href: "/admin/profil", label: "Profil & Akun Saya", icon: UserCog },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

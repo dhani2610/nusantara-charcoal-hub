@@ -9,6 +9,7 @@ from ..schemas import (
     BuyerRegisterRequest,
     BuyerVerifyRequest,
     LoginRequest,
+    UpdateProfileRequest,
     UserOut,
 )
 from ..security import (
@@ -91,6 +92,49 @@ def register_buyer(payload: BuyerRegisterRequest, db: Session = Depends(get_db))
 
 @router.get("/me", response_model=UserOut)
 def get_me(current_user: User = Depends(get_current_user)):
+    return current_user
+
+
+@router.put("/me", response_model=UserOut)
+def update_my_profile(
+    payload: UpdateProfileRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if payload.full_name is not None:
+        current_user.full_name = sanitize_text(payload.full_name, 150) or current_user.full_name
+
+    if payload.email is not None:
+        new_email = (sanitize_text(payload.email, 180) or "").lower()
+        if "@" not in new_email or "." not in new_email:
+            raise HTTPException(status_code=400, detail="Format email tidak valid.")
+        if new_email != current_user.email:
+            exists = db.query(User).filter(User.email == new_email, User.id != current_user.id).first()
+            if exists:
+                raise HTTPException(status_code=400, detail="Email sudah digunakan oleh akun lain.")
+            current_user.email = new_email
+
+    if payload.phone is not None:
+        current_user.phone = sanitize_phone(payload.phone)
+
+    if payload.new_password:
+        if not payload.current_password:
+            raise HTTPException(status_code=400, detail="Masukkan kata sandi saat ini untuk mengganti kata sandi.")
+        if not verify_password(payload.current_password, current_user.password_hash):
+            raise HTTPException(status_code=400, detail="Kata sandi saat ini salah.")
+        current_user.password_hash = hash_password(payload.new_password)
+
+    log_audit(
+        db,
+        current_user.id,
+        current_user.full_name,
+        "UPDATE_PROFILE",
+        "user",
+        str(current_user.id),
+        f"Pembaruan profil/akun ({current_user.email})",
+    )
+    db.commit()
+    db.refresh(current_user)
     return current_user
 
 

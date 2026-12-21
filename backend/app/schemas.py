@@ -37,6 +37,14 @@ class BuyerVerifyRequest(BaseModel):
     verification_status: str = Field(..., pattern="^(pending|verified|rejected)$")
 
 
+class UpdateProfileRequest(BaseModel):
+    full_name: Optional[str] = Field(None, min_length=2, max_length=150)
+    email: Optional[str] = Field(None, min_length=5, max_length=180)
+    phone: Optional[str] = Field(None, max_length=30)
+    current_password: Optional[str] = Field(None, max_length=128)
+    new_password: Optional[str] = Field(None, min_length=6, max_length=128)
+
+
 class UserOut(BaseModel):
     id: int
     email: str
