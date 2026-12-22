@@ -24,18 +24,39 @@ router = APIRouter(prefix="/api/analytics", tags=["Analytics & Reporting"])
 
 @router.get("/public-summary")
 def public_summary(db: Session = Depends(get_db)):
-    """Safe aggregate statistics for the Public Homepage (no private artisan data)."""
-    artisans_count = db.query(Artisan).filter(Artisan.membership_status == "aktif").count()
+    """Safe aggregate statistics for the Public Homepage (synced live with Artisans & StockBatches)."""
+    active_artisans_list = db.query(Artisan).filter(Artisan.membership_status == "aktif").all()
+    artisans_count = len(active_artisans_list)
     suppliers_count = db.query(LocalSupplier).filter(LocalSupplier.is_active == True).count()
-    ports_count = db.query(Port).count()
     products = db.query(Product).filter(Product.publication_status == "published").all()
-    total_ready_tons = round(sum(p.stock_tons for p in products), 1)
-    total_monthly_capacity = round(sum(p.monthly_production_capacity_tons for p in products), 1)
+    active_batches = (
+        db.query(StockBatch)
+        .filter(
+            StockBatch.quantity_tons > 0,
+            StockBatch.status.notin_(["terjual", "dibatalkan", "sudah_dikirim"]),
+        )
+        .all()
+    )
+
+    # Primary source of truth: StockBatches (anti double-counting) & Active Artisans capacity
+    # Fallback to Products if no batches/artisans exist yet
+    batch_stock_tons = round(sum(b.quantity_tons for b in active_batches), 1)
+    product_stock_tons = round(sum(p.stock_tons for p in products), 1)
+    total_ready_tons = batch_stock_tons if active_batches else product_stock_tons
+
+    artisan_capacity = round(sum(a.monthly_capacity_tons for a in active_artisans_list), 1)
+    product_capacity = round(sum(p.monthly_production_capacity_tons for p in products), 1)
+    total_monthly_capacity = artisan_capacity if artisan_capacity > 0 else product_capacity
+
     open_auctions = db.query(Auction).filter(Auction.status == "open").count()
 
     by_kabupaten = defaultdict(float)
-    for p in products:
-        by_kabupaten[p.kabupaten] += p.stock_tons
+    if active_batches:
+        for b in active_batches:
+            by_kabupaten[b.kabupaten] += b.quantity_tons
+    else:
+        for p in products:
+            by_kabupaten[p.kabupaten] += p.stock_tons
 
     return {
         "active_artisans": artisans_count,
@@ -60,9 +81,19 @@ def public_regional_stock(
     db: Session = Depends(get_db),
 ):
     """
-    Aggregates actual available stock by Province -> Kabupaten -> Kecamatan
-    across all Indonesia, returning ONLY regions that actually have stock > 0!
+    Aggregates actual available stock by Province -> Kabupaten (or Kecamatan when filtered)
+    from StockBatches (primary) with Artisan capacity, falling back to Products if no batches exist.
+    Returns ONLY regions that actually have stock > 0!
     """
+    active_batches = (
+        db.query(StockBatch)
+        .filter(
+            StockBatch.quantity_tons > 0,
+            StockBatch.status.notin_(["terjual", "dibatalkan", "sudah_dikirim"]),
+        )
+        .all()
+    )
+    active_artisans = db.query(Artisan).filter(Artisan.membership_status == "aktif").all()
     products = db.query(Product).filter(
         Product.publication_status == "published",
         Product.stock_tons > 0,
@@ -71,18 +102,15 @@ def public_regional_stock(
     grouped = {}
     group_by_kecamatan = bool(kabupaten.strip() or kecamatan.strip())
 
-    for p in products:
-        prov = (p.province or "Maluku Utara").strip()
-        kab = (p.kabupaten or "").strip()
-        kec = (p.kecamatan or "").strip()
+    def add_entry(prov: str, kab: str, kec: str, stock: float, cap: float, count_inc: int):
         if not kab:
-            continue
+            return
         if province and prov.lower() != province.strip().lower():
-            continue
+            return
         if kabupaten and kab.lower() != kabupaten.strip().lower():
-            continue
+            return
         if kecamatan and kec.lower() != kecamatan.strip().lower():
-            continue
+            return
 
         key = (prov, kab, kec) if group_by_kecamatan else (prov, kab)
         if key not in grouped:
@@ -96,11 +124,40 @@ def public_regional_stock(
             }
         if kec and kec not in grouped[key]["kecamatan_list"]:
             grouped[key]["kecamatan_list"].append(kec)
-        grouped[key]["total_stock_tons"] = round(grouped[key]["total_stock_tons"] + p.stock_tons, 1)
-        grouped[key]["monthly_capacity_tons"] = round(
-            grouped[key]["monthly_capacity_tons"] + p.monthly_production_capacity_tons, 1
-        )
-        grouped[key]["product_count"] += 1
+        grouped[key]["total_stock_tons"] = round(grouped[key]["total_stock_tons"] + stock, 1)
+        grouped[key]["monthly_capacity_tons"] = round(grouped[key]["monthly_capacity_tons"] + cap, 1)
+        grouped[key]["product_count"] += count_inc
+
+    if active_batches:
+        for b in active_batches:
+            add_entry(
+                (b.province or "Maluku Utara").strip(),
+                (b.kabupaten or "").strip(),
+                (b.kecamatan or "").strip(),
+                b.quantity_tons,
+                0.0,
+                1,
+            )
+        # Attach monthly production capacity from active artisans in matching regions
+        for a in active_artisans:
+            prov = (a.province or "Maluku Utara").strip()
+            kab = (a.kabupaten or "").strip()
+            kec = (a.kecamatan or "").strip()
+            key = (prov, kab, kec) if group_by_kecamatan else (prov, kab)
+            if key in grouped:
+                grouped[key]["monthly_capacity_tons"] = round(
+                    grouped[key]["monthly_capacity_tons"] + a.monthly_capacity_tons, 1
+                )
+    else:
+        for p in products:
+            add_entry(
+                (p.province or "Maluku Utara").strip(),
+                (p.kabupaten or "").strip(),
+                (p.kecamatan or "").strip(),
+                p.stock_tons,
+                p.monthly_production_capacity_tons,
+                1,
+            )
 
     rows = []
     for v in grouped.values():
