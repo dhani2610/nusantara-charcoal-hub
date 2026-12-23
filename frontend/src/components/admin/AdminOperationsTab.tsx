@@ -27,18 +27,20 @@ const EMPTY_PROD = {
   description: "",
   image_url: "",
   video_url: "",
+  source_artisan_id: "",
+  source_supplier_id: "",
   province: "Maluku Utara",
   kabupaten: "Halmahera Selatan",
   kecamatan: "Bacan Timur",
   managed_by_admin_name: "Abdurrahman",
   managed_by_admin_whatsapp: "628218983364",
-  stock_tons: "15",
-  bag_count: "300",
+  stock_tons: "10",
+  bag_count: "200",
   weight_per_bag_kg: "50",
   dryness_level: "Kering Oven",
   moisture_percent: "7.0",
   physical_specs: "Fixed Carbon >75%\nKadar Abu <2.5%\nBebas kontaminan tanah/batu",
-  monthly_production_capacity_tons: "40",
+  monthly_production_capacity_tons: "0",
   shipping_readiness: "Siap Kirim",
   indicative_price_idr: "8800",
   is_featured: true,
@@ -176,6 +178,8 @@ export function AdminOperationsTab({
       description: p.description || "",
       image_url: p.image_url || "",
       video_url: p.video_url || "",
+      source_artisan_id: p.source_artisan_id ? String(p.source_artisan_id) : "",
+      source_supplier_id: p.source_supplier_id ? String(p.source_supplier_id) : "",
       province: p.province || "Maluku Utara",
       kabupaten: p.kabupaten || "",
       kecamatan: p.kecamatan || "",
@@ -255,6 +259,8 @@ export function AdminOperationsTab({
       const payload = {
         ...prodForm,
         grade: "",
+        source_artisan_id: prodForm.source_artisan_id ? Number(prodForm.source_artisan_id) : null,
+        source_supplier_id: prodForm.source_supplier_id ? Number(prodForm.source_supplier_id) : null,
         stock_tons: Number(prodForm.stock_tons || 0),
         bag_count: Number(prodForm.bag_count || 0),
         weight_per_bag_kg: Number(prodForm.weight_per_bag_kg || 50),
@@ -476,6 +482,57 @@ export function AdminOperationsTab({
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Admin Pengelola *</label>
                   <input required value={prodForm.managed_by_admin_whatsapp} onChange={(e) => setProdForm({ ...prodForm, managed_by_admin_whatsapp: e.target.value })} placeholder="628218983364" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
                 </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-brand-softer border border-brand-soft space-y-3">
+                <div className="text-xs font-bold text-brand">
+                  Sumber Pasokan (Pilih dari Data Petani / Supplier yang sudah ada)
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Petani / Pengrajin Sumber (Opsional)</label>
+                    <SearchableSelect
+                      compact
+                      value={prodForm.source_artisan_id}
+                      onChange={(val) => {
+                        const found = artisans.find((a) => String(a.id) === val);
+                        setProdForm((prev) => ({
+                          ...prev,
+                          source_artisan_id: val,
+                          province: found?.province || prev.province,
+                          kabupaten: found?.kabupaten || prev.kabupaten,
+                          kecamatan: found?.kecamatan || prev.kecamatan,
+                        }));
+                      }}
+                      options={artisanOptions}
+                      placeholder="Pilih Petani / Pengrajin..."
+                      searchPlaceholder="Cari nama petani..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Supplier Lokal Sumber (Opsional)</label>
+                    <SearchableSelect
+                      compact
+                      value={prodForm.source_supplier_id}
+                      onChange={(val) => {
+                        const found = suppliers.find((s) => String(s.id) === val);
+                        setProdForm((prev) => ({
+                          ...prev,
+                          source_supplier_id: val,
+                          province: found?.province || prev.province,
+                          kabupaten: found?.kabupaten || prev.kabupaten,
+                          kecamatan: found?.kecamatan || prev.kecamatan,
+                        }));
+                      }}
+                      options={supplierOptions}
+                      placeholder="Pilih Supplier Lokal..."
+                      searchPlaceholder="Cari supplier..."
+                    />
+                  </div>
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Saat memilih Petani atau Supplier, lokasi Provinsi/Kabupaten/Kecamatan akan terisi otomatis.
+                </p>
               </div>
 
               <div>

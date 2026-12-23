@@ -22,10 +22,9 @@ import { useApp } from "@/context/AppContext";
 const ADMIN_ROUTES = [
   { href: "/admin", label: "Dashboard & Rekapan", icon: BarChart3, exact: true },
   { href: "/admin/pengaturan", label: "Konten, SEO, Logo & WA", icon: Settings, superOnly: true },
-  { href: "/admin/produk", label: "Katalog Produk", icon: Package },
+  { href: "/admin/produk", label: "Katalog & Stok", icon: Package },
   { href: "/admin/petani", label: "Petani / Pengrajin", icon: Users },
   { href: "/admin/supplier", label: "Supplier Lokal", icon: Warehouse },
-  { href: "/admin/stok", label: "Stok & Inventaris", icon: Boxes },
   { href: "/admin/konsolidasi", label: "Konsolidasi Pasokan", icon: Layers },
   { href: "/admin/rfq", label: "Negosiasi & RFQ", icon: FileText },
   { href: "/admin/lelang", label: "Sistem Lelang", icon: Gavel },

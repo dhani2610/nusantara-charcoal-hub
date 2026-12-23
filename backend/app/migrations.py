@@ -27,6 +27,8 @@ def run_safe_migrations(engine: Engine):
         ("products", "province", "VARCHAR(120) DEFAULT 'Maluku Utara'"),
         ("products", "managed_by_admin_name", "VARCHAR(150) DEFAULT 'Hendra Wijaya'"),
         ("products", "managed_by_admin_whatsapp", "VARCHAR(30) DEFAULT '6281234567890'"),
+        ("products", "source_artisan_id", "INTEGER"),
+        ("products", "source_supplier_id", "INTEGER"),
         # StockBatch: province
         ("stock_batches", "province", "VARCHAR(120) DEFAULT 'Maluku Utara'"),
         # LocalSupplier: province

@@ -197,6 +197,8 @@ class ProductCreate(BaseModel):
     nearest_port_id: Optional[int] = None
     managed_by_admin_name: Optional[str] = Field(None, max_length=150)
     managed_by_admin_whatsapp: Optional[str] = Field(None, max_length=30)
+    source_artisan_id: Optional[int] = None
+    source_supplier_id: Optional[int] = None
     stock_tons: float = Field(0.0, ge=0)
     bag_count: int = Field(0, ge=0)
     weight_per_bag_kg: float = Field(50.0, gt=0)

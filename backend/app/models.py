@@ -264,6 +264,8 @@ class Product(Base):
     nearest_port_id = Column(Integer, ForeignKey("ports.id"), nullable=True)
     managed_by_admin_name = Column(String(150), nullable=True, default="Hendra Wijaya")
     managed_by_admin_whatsapp = Column(String(30), nullable=True, default="6281234567890")
+    source_artisan_id = Column(Integer, ForeignKey("artisans.id"), nullable=True)
+    source_supplier_id = Column(Integer, ForeignKey("local_suppliers.id"), nullable=True)
 
     stock_tons = Column(Float, default=0.0, nullable=False)
     bag_count = Column(Integer, default=0, nullable=False)

@@ -38,6 +38,8 @@ def _serialize_product(p: Product) -> dict:
         "kecamatan": p.kecamatan,
         "managed_by_admin_name": p.managed_by_admin_name or "Admin Resmi",
         "managed_by_admin_whatsapp": p.managed_by_admin_whatsapp or "",
+        "source_artisan_id": p.source_artisan_id,
+        "source_supplier_id": p.source_supplier_id,
         "stock_tons": p.stock_tons,
         "bag_count": p.bag_count,
         "weight_per_bag_kg": p.weight_per_bag_kg,
@@ -153,6 +155,8 @@ def create_product(
         nearest_port_id=None,
         managed_by_admin_name=sanitize_text(payload.managed_by_admin_name, 150) or current_user.full_name,
         managed_by_admin_whatsapp=sanitize_phone(payload.managed_by_admin_whatsapp) or (current_user.phone or ""),
+        source_artisan_id=payload.source_artisan_id,
+        source_supplier_id=payload.source_supplier_id,
         stock_tons=payload.stock_tons,
         bag_count=payload.bag_count or int((payload.stock_tons * 1000) / payload.weight_per_bag_kg),
         weight_per_bag_kg=payload.weight_per_bag_kg,
@@ -202,6 +206,8 @@ def update_product(
     p.managed_by_admin_name = sanitize_text(payload.managed_by_admin_name, 150) or p.managed_by_admin_name
     if payload.managed_by_admin_whatsapp is not None:
         p.managed_by_admin_whatsapp = sanitize_phone(payload.managed_by_admin_whatsapp) or ""
+    p.source_artisan_id = payload.source_artisan_id
+    p.source_supplier_id = payload.source_supplier_id
     p.stock_tons = payload.stock_tons
     p.bag_count = payload.bag_count
     p.weight_per_bag_kg = payload.weight_per_bag_kg
