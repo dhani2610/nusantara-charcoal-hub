@@ -447,7 +447,7 @@ def seed_database(db: Session):
     buyer_user = db.query(User).filter(User.role == "buyer").first()
 
     # 8. Stock Batches & Stock History (Anti-double-counting demonstration)
-    if not db.query(StockBatch).first():
+    if not db.query(StockBatch).first() and len(products_list) >= 3 and len(suppliers_list) >= 2 and len(artisans_list) >= 5:
         batches = [
             StockBatch(
                 batch_code="STK-2026-001",
